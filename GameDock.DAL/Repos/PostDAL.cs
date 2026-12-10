@@ -22,18 +22,28 @@ namespace GameDock.DAL.Repos
             
             _context.Posts.Add(entity);
             _context.SaveChanges();
-            
+
+            entity.UserName = GetUserName(entity.UserId);
             return PostMapper.ToPostDto(entity);
         }
 
         public PostDto? ReadPost(int id)
         {
             var entity = _context.Posts.Find(id);
-            
+
             if (entity == null)
                 return null;
-            
+
+            entity.UserName = GetUserName(entity.UserId);
             return PostMapper.ToPostDto(entity);
+        }
+
+        private string? GetUserName(int userId)
+        {
+            return _context.GameDockUsers
+                .Where(u => u.GameDockUserId == userId)
+                .Select(u => u.UserName)
+                .FirstOrDefault();
         }
 
         public void UpdatePost(PostDto post)
@@ -66,7 +76,19 @@ namespace GameDock.DAL.Repos
 
         public List<PostDto> GetAllPosts()
         {
-            return _context.Posts.Select(PostMapper.ToPostDto).ToList();
+            // Left join so a post whose user was deleted still shows up (without a name).
+            var rows = (from post in _context.Posts
+                        join user in _context.GameDockUsers
+                            on post.UserId equals user.GameDockUserId into users
+                        from user in users.DefaultIfEmpty()
+                        select new { Post = post, UserName = user != null ? user.UserName : null })
+                .ToList();
+
+            return rows.Select(row =>
+            {
+                row.Post.UserName = row.UserName;
+                return PostMapper.ToPostDto(row.Post);
+            }).ToList();
         }
     }
 }

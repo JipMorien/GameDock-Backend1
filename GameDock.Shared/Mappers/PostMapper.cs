@@ -16,7 +16,10 @@ namespace GameDock.Shared.Mappers
                 dto.Title,
                 dto.Content,
                 dto.CreatedAt,
-                dto.UserId);
+                dto.UserId)
+            {
+                UserName = dto.UserName
+            };
         }
         
         public static PostDto ToPostDto(Post post)
@@ -30,7 +33,8 @@ namespace GameDock.Shared.Mappers
                 Title = post.Title,
                 Content = post.Content,
                 CreatedAt = post.CreatedAt,
-                UserId = post.UserId
+                UserId = post.UserId,
+                UserName = post.UserName
             };
         }
         

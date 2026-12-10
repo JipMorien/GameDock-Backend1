@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace GameDock.Domain
 {
     public class Post
@@ -7,6 +9,10 @@ namespace GameDock.Domain
         public string Content { get; set; }
         public DateTime CreatedAt { get; set; }
         public int UserId { get; set; }
+
+        // Author's display name, looked up from GameDockUsers. Not a column.
+        [NotMapped]
+        public string? UserName { get; set; }
 
         public Post(int postId, string title, string content, DateTime createdAt, int userId)
         {

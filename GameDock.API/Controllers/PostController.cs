@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using GameDock.BLL.Containers;
 using GameDock.Shared.Mappers;
 using GameDock.DTO.Dtos;
@@ -45,6 +46,13 @@ public class PostsController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<PostDto>> Create([FromBody] PostDto postDto)
     {
+        // The author is whoever is logged in, never what the client puts in the body.
+        if (!int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var userId))
+            return Unauthorized();
+
+        postDto.UserId = userId;
+        postDto.UserName = null;
+
         try
         {
             var post = PostMapper.FromPostDto(postDto);
